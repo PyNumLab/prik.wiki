@@ -6,6 +6,7 @@ PRIK makes accepted values, conversions, validation, ownership, and the public
 Python API explicit before it generates code.
 
 ```mermaid
+%%{init: {"flowchart": {"diagramPadding": 80, "nodeSpacing": 45, "rankSpacing": 60}}}%%
 flowchart LR
     native["Native software<br/>Fortran · C · C++ · Rust · CUDA"]
     contract["Semantic contract<br/>editable .pyi"]
