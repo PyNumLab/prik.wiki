@@ -1,70 +1,71 @@
 # PRIK Vision
 
-PRIK is being built as a semantic wrapper compiler and interoperability system
-for native software. Its goal is not merely to make a native function callable
-from Python. Its goal is to make the meaning of that call explicit: which
-Python values are accepted, which transformations are allowed, which conditions
-must hold, who owns the resulting storage, and what Python API the user
-receives.
+## One Semantic Contract. Many Native Languages. Predictable Python Bindings.
 
-> **This page describes both the foundation that exists and the direction in
-> which it can grow.** It is not a support guarantee. The
-> [language feature matrix](https://pynumlab.github.io/prik/user/language-support/feature-matrix/)
-> is authoritative for current support, and the
-> [developer architecture](https://pynumlab.github.io/prik/developer/architecture/)
-> describes the implemented pipeline.
+PRIK makes accepted values, conversions, validation, ownership, and the public
+Python API explicit before it generates code.
+
+```mermaid
+flowchart LR
+    native["Native software<br/>Fortran · C · C++ · Rust · CUDA"]
+    contract["Semantic contract<br/>editable .pyi"]
+    policy["Completed policy<br/>safe and explicit"]
+    python["Python binding<br/>generated"]
+
+    native --> contract --> policy --> python
+
+    classDef nativeStage fill:#8250df,color:#fff,stroke:#6639ba
+    classDef contractStage fill:#0969da,color:#fff,stroke:#0550ae
+    classDef policyStage fill:#bc4c00,color:#fff,stroke:#953800
+    classDef pythonStage fill:#1a7f37,color:#fff,stroke:#116329
+    class native nativeStage
+    class contract contractStage
+    class policy policyStage
+    class python pythonStage
+```
 
 ## The Goal
 
-Native libraries and systems often outlive the language, build system, or API
-style in which they began. Their implementations may remain valuable while
-their interfaces expose details that do not belong in a modern Python API:
-output parameters, status values, pointer-and-length pairs, manual allocation,
-native object handles, callbacks, or compiler-specific type identities.
+Connect native software to Python through one reviewable semantic interface.
 
-This problem is not limited to one domain. It appears in numerical and
-scientific libraries, operating-system and infrastructure APIs, databases,
-media and compression libraries, simulation software, device runtimes,
-machine-learning systems, and long-lived business or domain-specific native
-code. Scientific computing is an important proving ground for PRIK because it
-combines arrays, performance, ownership, and complex native interfaces, but it
-does not define the boundary of the vision.
+PRIK should:
 
-PRIK aims to place a reviewable semantic contract between those native
-interfaces and Python.
+- wrap native code without requiring implementation changes;
+- expose a natural Python API without losing the exact native call;
+- make conversions, validation, ownership, and lifetime explicit;
+- work from source or from an authoritative ABI contract;
+- connect components from different native toolchains; and
+- reject unsupported or unsafe behavior early.
 
-That contract should make it possible to:
+The intended reach includes **Fortran**, **C**, **C++**, **Rust**, **CUDA and
+other accelerator models**, and more native ecosystems as the shared model
+matures. The same architecture applies to numerical, infrastructure, database,
+media, simulation, device, machine-learning, and domain-specific software.
 
-- wrap and connect native libraries, components, and runtimes written in:
-  - Fortran.
-  - C.
-  - C++.
-  - Rust.
-  - CUDA and other accelerator programming models.
-  - Additional native languages and runtimes as the shared model matures.
-- expose a natural Python API, including NumPy array interfaces where
-  appropriate, without losing the exact native call.
-- describe accepted inputs, conversions, constraints, ownership, and lifetime.
-- generate efficient Python bindings with predictable behavior.
-- use source code when it is available and an explicit ABI contract when it is
-  not.
-- combine native components without forcing their implementation languages
-  into the public Python API.
-- reject unsupported or unsafe behavior before it reaches generated code.
+Language names express direction—not current support or implementation order.
 
-The architecture is language-neutral. Individual source languages and native
-ABIs enter through frontends and backends, while the semantic contract, policy,
-and wrapper plan remain shared.
+## Why PRIK?
 
-The language list states the intended reach of the architecture, not current
-support or implementation order. Each language becomes supported only through
-an implemented frontend, policy-complete semantic route, backend lowering, and
-end-to-end evidence recorded in the feature matrix.
+Calling a native symbol is only the beginning. The difficult part is preserving
+meaning across Python and native code.
 
-## Why Existing Approaches Leave a Gap
+**The gap:** one editable contract that connects API shape, coercion,
+validation, ownership, lifetime, destruction, and native lowering.
 
-Existing interoperability tools solve important problems and may be the
-simplest choice for a small or manually curated binding.
+- **One contract:** source frontends and edited `.pyi` files converge on the
+  same semantic IR.
+- **Explicit behavior:** conversions, checks, ownership, and API projection are
+  visible and reviewable.
+- **Shared architecture:** policy is completed once, before any backend emits
+  code.
+- **Evidence:** public support requires generated, compiled, and executed
+  behavior.
+
+<details>
+<summary><strong>How this complements existing tools</strong></summary>
+
+Existing tools solve important problems and may be the simplest choice for a
+small or manually curated binding.
 
 | Approach | What it does well |
 | --- | --- |
@@ -73,58 +74,25 @@ simplest choice for a small or manually curated binding.
 | pybind11 | Gives C++ developers detailed control over carefully handwritten Python bindings. |
 | ctypes and CFFI | Provide flexible runtime access to C-compatible ABIs. |
 
-These approaches can solve many individual binding problems, especially with
-handwritten glue. The remaining gap is a shared, editable semantic contract
-that treats API projection, coercion, validation, ownership, lifetime,
-destruction, and native lowering as one analyzable system.
+PRIK does not need to replace every wrapper tool. It is most valuable when the
+hard problem is preserving meaning across APIs, objects, arrays, ownership,
+validation, and multiple native implementations—not merely locating a symbol.
 
-PRIK is intended to make these concerns first-class:
+</details>
 
-- multiple native frontends converging on one semantic IR;
-- an editable `.pyi` contract rather than treating parser output as final;
-- explicit source-to-target coercions;
-- preconditions, postconditions, and reusable validators;
-- ownership, borrowing, lifetime, and destruction policy;
-- API projection;
-- source-first and contract-first wrapping;
-- policy completion before backend generation;
-- consistent diagnostics across native languages; and
-- compiled Python bindings generated from the completed contract.
+## Today and Direction
 
-## Present Foundation and Design Direction
+| ✅ Present foundation | 🔭 Design direction |
+| --- | --- |
+| Source-first and contract-first inputs | General contract-authorized coercions |
+| Editable `.pyi` and shared semantic IR | General constraints and custom validators |
+| Completed policy and shared planning | Broader contract-first parity |
+| Generated CPython bindings | Additional frontends and backends |
+| API projection and lifetime policy | Reviewable API-style proposals |
+| Runtime checks and compiled evidence | Versioned ecosystem extensions |
 
-The vision grows from an implemented foundation rather than replacing it.
-
-### Present foundation
-
-PRIK already has:
-
-- source-first and contract-first input routes;
-- an editable semantic `.pyi` contract;
-- a language-neutral semantic IR;
-- post-IR policy completion before wrapper planning;
-- a shared wrapper plan;
-- generated CPython bindings and native adaptation where required;
-- API projection over native calls;
-- ownership, borrowing, lifetime, and destruction policy;
-- concrete runtime checks for supported scalar, array, string, object, and
-  handle boundaries; and
-- compiled end-to-end evidence for the features listed in the feature matrix.
-
-### Design direction
-
-The broader vision includes:
-
-- general contract-authorized coercions;
-- general value constraints and reusable validation contracts;
-- user-defined preconditions, postconditions, and invariants;
-- broader contract-first parity;
-- additional source frontends and backend adapters;
-- reviewable API-style proposals; and
-- versioned extension points for external ecosystems.
-
-These directions become support claims only after they have policy, planning,
-lowering, diagnostics, and compiled runtime evidence.
+A direction becomes support only after policy, planning, lowering, diagnostics,
+and compiled runtime evidence exist.
 
 ## Architecture
 
