@@ -135,25 +135,36 @@ But:
 The architecture is composed of multiple layers.
 
 ```text
-Native libraries/sources
-        ↓
-Optional parser frontends
-        ↓
-Canonical semantic interface layer (.pyi)
-        ↓
-Semantic IR
-        ↓
-Runtime coercion engine
-        ↓
-Runtime validation engine
-        ↓
-Runtime validation contracts
-        ↓
-Backend adapters
-        ↓
-Generated CPython extension
-        ↓
-Python API
+  Native sources or interface descriptions      Semantic .pyi contract
+                      │                                  │
+                      ▼                                  ▼
+               Source frontends                  Contract frontend
+                      └──────────────┬───────────────────┘
+                                     ▼
+                                Semantic IR
+                                     ▼
+                        Post-IR policy completion
+                   ┌─────────────────────────────────────┐
+                   │ Completes the enforceable contract  │
+                   │                                     │
+                   │ * coercion                          │
+                   │ * constraints and validation        │
+                   │ * ownership,lifetime, destruction   │
+                   └─────────────────────────────────────┘
+                                     ▼
+                           Shared wrapper plan
+                                     ▼
+                            Backend lowering
+                     ┌───────────────┴──────────────┐
+                     ▼                              ▼
+               Runtime binding           Native adaptation
+                                             when required
+                     └───────────────┬──────────────┘
+                                     ▼
+                        Generated Python extension
+                                     ▼
+                                Python API
+
 ```
 
 The validation engine enforces concrete checks. Validation contracts describe when those checks run, what they guarantee, and how failures are reported.
